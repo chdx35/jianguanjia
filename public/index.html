@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="兼职管家">
+<link rel="manifest" href="/manifest.json">
+<title>兼职管家</title>
+<style>
+:root {
+  --primary: #2563eb; --primary-light: #dbeafe; --primary-dark: #1d4ed8;
+  --worker: #16a34a; --worker-light: #dcfce7; --worker-dark: #15803d;
+  --bg: #f5f7fa; --card: #fff; --text: #1a1a2e; --text2: #64748b;
+  --border: #e2e8f0; --danger: #ef4444; --warning: #f59e0b; --success: #22c55e;
+  --radius: 12px; --radius-sm: 8px; --shadow: 0 2px 12px rgba(0,0,0,.06);
+  --font: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;-webkit-tap-highlight-color:transparent}
+body.admin-theme{--accent:var(--primary);--accent-light:var(--primary-light);--accent-dark:var(--primary-dark)}
+body.worker-theme{--accent:var(--worker);--accent-light:var(--worker-light);--accent-dark:var(--worker-dark)}
+
+/* Utils */
+.hidden{display:none!important}
+.flex{display:flex}.flex-col{flex-direction:column}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-8{gap:8px}.gap-12{gap:12px}.gap-16{gap:16px}.flex-1{flex:1}.flex-wrap{flex-wrap:wrap}
+.text-center{text-align:center}.text-sm{font-size:13px}.text-xs{font-size:12px}.text-lg{font-size:18px}.text-xl{font-size:20px}.text-2xl{font-size:24px}
+.font-bold{font-weight:700}.text-gray{color:var(--text2)}.text-accent{color:var(--accent)}.text-danger{color:var(--danger)}.text-success{color:var(--success)}
+.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}.mx-auto{margin:0 auto}
+.p-12{padding:12px}.p-16{padding:16px}.px-16{padding-left:16px;padding-right:16px}.py-8{padding-top:8px;padding-bottom:8px}.py-12{padding-top:12px;padding-bottom:12px}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:100;background:var(--accent);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.topbar h1{font-size:18px;font-weight:700}
+.topbar button{background:rgba(255,255,255,.2);border:none;color:#fff;padding:6px 12px;border-radius:6px;font-size:13px;cursor:pointer}
+
+/* Bottom tabs */
+.tabs{position:sticky;bottom:0;z-index:100;background:var(--card);display:flex;border-top:1px solid var(--border);box-shadow:0 -2px 8px rgba(0,0,0,.05)}
+.tab-btn{flex:1;padding:8px 4px;border:none;background:none;color:var(--text2);font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;transition:color .2s}
+.tab-btn.active{color:var(--accent)}
+.tab-btn .icon{font-size:22px}
+
+/* Pages */
+.page{padding:16px;padding-bottom:80px;display:none}
+.page.active{display:block}
+.page-title{font-size:16px;font-weight:700;margin-bottom:16px;color:var(--text)}
+
+/* Cards */
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-title{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+
+/* Stats */
+.stats-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.stat-card{background:var(--card);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);text-align:center}
+.stat-card .num{font-size:28px;font-weight:800;color:var(--accent)}
+.stat-card .label{font-size:12px;color:var(--text2);margin-top:4px}
+.stat-card.warn .num{color:var(--warning)}
+.stat-card.danger .num{color:var(--danger)}
+.stat-card.success .num{color:var(--success)}
+
+/* Quick Actions */
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.quick-btn{background:var(--card);border-radius:var(--radius);padding:16px;border:1px solid var(--border);text-align:center;cursor:pointer;transition:all .2s;font-size:13px}
+.quick-btn:active{background:var(--accent-light);border-color:var(--accent)}
+.quick-btn .icon{font-size:24px;margin-bottom:6px;display:block}
+
+/* Forms */
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--text)}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;font-family:var(--font);background:var(--bg);color:var(--text);transition:border .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-light)}
+.form-group textarea{resize:vertical;min-height:60px}
+
+/* Buttons */
+.btn{padding:10px 20px;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-outline{background:var(--card);color:var(--accent);border:1px solid var(--accent)}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-warning{background:var(--warning);color:#fff}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-block{width:100%}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Tags */
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600}
+.tag-pending{background:#fef3c7;color:#d97706}
+.tag-approved{background:var(--accent-light);color:var(--accent-dark)}
+.tag-rejected{background:#fee2e2;color:var(--danger)}
+.tag-active{background:var(--accent-light);color:var(--accent-dark)}
+.tag-settled{background:#dcfce7;color:#15803d}
+.tag-paid{background:#dcfce7;color:#15803d}
+
+/* Lists */
+.list-item{display:flex;align-items:center;padding:12px;border-bottom:1px solid var(--border);gap:12px;cursor:pointer;transition:background .15s}
+.list-item:last-child{border-bottom:none}
+.list-item:active{background:var(--bg)}
+.list-item .avatar{width:40px;height:40px;border-radius:50%;background:var(--accent-light);color:var(--accent);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;flex-shrink:0}
+.list-item .info{flex:1;min-width:0}
+.list-item .info .name{font-size:14px;font-weight:600}
+.list-item .info .sub{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* Modal */
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--card);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:500px;max-height:85vh;overflow-y:auto;padding:20px;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.modal-header h3{font-size:17px;font-weight:700}
+.modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:var(--text2);padding:4px}
+
+/* Toast */
+.toast{position:fixed;top:80px;left:50%;transform:translateX(-50%);z-index:300;background:var(--text);color:#fff;padding:10px 24px;border-radius:20px;font-size:14px;animation:fadeInOut 2.5s ease forwards;pointer-events:none}
+@keyframes fadeInOut{0%{opacity:0;transform:translateX(-50%) translateY(-10px)}15%{opacity:1;transform:translateX(-50%) translateY(0)}85%{opacity:1}100%{opacity:0}}
+
+/* Watermark photo area */
+.photo-area{width:100%;aspect-ratio:4/3;background:var(--bg);border-radius:var(--radius-sm);border:2px dashed var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;margin-bottom:12px;cursor:pointer}
+.photo-area img{width:100%;height:100%;object-fit:cover}
+.photo-area .placeholder{color:var(--text2);font-size:14px;text-align:center}
+.photo-area .placeholder .icon{font-size:40px;display:block;margin-bottom:8px}
+
+/* Settlement detail */
+.settlement-row{display:flex;justify-content:space-between;align-items:center;padding:12px;border-radius:var(--radius-sm);background:var(--bg);margin-bottom:8px}
+.settlement-total{font-size:20px;font-weight:800;color:var(--accent);text-align:right;padding:12px 0;border-top:1px solid var(--border);margin-top:8px}
+
+/* Desktop tweaks */
+@media(min-width:768px){
+  .page{padding:24px;max-width:900px;margin:0 auto}
+  .stats-row{grid-template-columns:repeat(4,1fr)}
+  .quick-actions{grid-template-columns:repeat(4,1fr)}
+  .tabs{justify-content:center}
+  .tab-btn{flex:0;padding:12px 32px;font-size:13px}
+}
+
+/* Login page special */
+.login-page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:24px;background:linear-gradient(135deg,var(--accent),var(--accent-dark))}
+.login-card{background:var(--card);border-radius:var(--radius);padding:32px 24px;width:100%;max-width:380px;box-shadow:0 8px 32px rgba(0,0,0,.15)}
+.login-card h2{font-size:24px;text-align:center;margin-bottom:8px}
+.login-card .subtitle{text-align:center;color:var(--text2);font-size:14px;margin-bottom:24px}
+.role-switch{display:flex;background:var(--bg);border-radius:var(--radius-sm);padding:3px;margin-bottom:20px}
+.role-switch button{flex:1;padding:10px;border:none;background:none;border-radius:6px;font-size:14px;cursor:pointer;font-weight:600;color:var(--text2);transition:all .2s}
+.role-switch button.active{background:var(--card);color:var(--accent);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+/* Worker detail card */
+.detail-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:14px}
+.detail-row:last-child{border-bottom:none}
+.detail-row .key{color:var(--text2)}
+.detail-row .val{font-weight:600}
+
+/* Empty state */
+.empty{text-align:center;padding:40px 20px;color:var(--text2)}
+.empty .icon{font-size:48px;margin-bottom:12px;display:block}
+
+/* Search bar */
+.search-bar{display:flex;gap:8px;margin-bottom:12px}
+.search-bar input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--bg)}
+.search-bar input:focus{outline:none;border-color:var(--accent)}
+.search-bar select{padding:8px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:14px;background:var(--bg)}
+</style>
+</head>
+<body>
+
+<!-- Toast container -->
+<div id="toast" class="toast hidden"></div>
+
+<!-- ============ LOGIN PAGE ============ -->
+<div id="login-page" class="login-page">
+  <div class="login-card">
+    <h2>兼职管家</h2>
+    <p class="subtitle">地推·保洁·助教 兼职管理平台</p>
+    <div class="role-switch" id="roleSwitch">
+      <button class="active" data-role="admin">运营后台</button>
+      <button data-role="worker">合作人员</button>
+    </div>
+    <div class="form-group"><label>手机号</label><input id="loginPhone" type="text" placeholder="运营者输入 admin"></div>
+    <div class="form-group"><label>密码</label><input id="loginPwd" type="password" placeholder="输入密码"></div>
+    <button class="btn btn-primary btn-block" onclick="doLogin()" style="margin-top:8px">登录</button>
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--text2)">
+      合作人员首次使用？<a href="javascript:void(0)" onclick="showRegister()" style="color:var(--accent)">注册账号</a>
+    </p>
+    <p style="text-align:center;margin-top:8px;font-size:11px;color:var(--text2)">默认运营密码: admin888</p>
+    <div style="margin-top:14px;padding:10px 12px;background:var(--accent-light);border-radius:8px;text-align:center">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px">当前访问地址（分享此链接给合作人员）</div>
+      <div id="currentUrl" style="font-size:13px;font-weight:700;color:var(--accent);word-break:break-all">...</div>
+      <div style="font-size:10px;color:var(--text2);margin-top:4px">⚠ 所有人必须使用同一地址访问，数据才共享</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ REGISTER PAGE ============ -->
+<div id="register-page" class="hidden" style="padding:16px;padding-top:60px;max-width:500px;margin:0 auto">
+  <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+    <button onclick="hideRegister()" style="background:none;border:none;font-size:22px;cursor:pointer;padding:4px;color:var(--text)">←</button>
+    <h2 style="font-size:20px">合作人员注册</h2>
+  </div>
+  <div class="card">
+    <div class="form-group"><label>姓名 *</label><input id="regName" placeholder="真实姓名"></div>
+    <div class="form-group"><label>手机号 *</label><input id="regPhone" type="tel" placeholder="用于登录的手机号"></div>
+    <div class="form-group"><label>登录密码 *</label><input id="regPwd" type="password" placeholder="设置登录密码"></div>
+    <div class="form-group"><label>身份证号</label><input id="regIdCard" placeholder="身份证号码"></div>
+    <div class="form-group"><label>银行卡号</label><input id="regBankCard" placeholder="用于结算的银行卡"></div>
+    <div class="form-group"><label>开户行</label><input id="regBankName" placeholder="如：中国工商银行"></div>
+    <div class="form-group"><label>兼职类型</label>
+      <select id="regType"><option>保洁</option><option>地推</option><option>助教</option><option>其他</option></select>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="doRegister()">提交注册</button>
+  </div>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hidden" style="min-height:100vh;display:flex;flex-direction:column">
+
+<!-- Top bar -->
+<div class="topbar" id="topbar">
+  <h1 id="topTitle">兼职管家</h1>
+  <button onclick="doLogout()">退出</button>
+</div>
+
+<!-- Content area -->
+<div style="flex:1" id="pageContainer"></div>
+
+<!-- Bottom tabs - Admin -->
+<div class="tabs" id="adminTabs">
+  <button class="tab-btn active" data-page="admin-home"><span class="icon">📊</span>首页</button>
+  <button class="tab-btn" data-page="admin-workers"><span class="icon">👥</span>成员</button>
+  <button class="tab-btn" data-page="admin-tasks"><span class="icon">📋</span>任务</button>
+  <button class="tab-btn" data-page="admin-attendance"><span class="icon">📷</span>工时</button>
+  <button class="tab-btn" data-page="admin-settlement"><span class="icon">💰</span>费用</button>
+  <button class="tab-btn" data-page="admin-settings"><span class="icon">⚙️</span>设置</button>
+</div>
+
+<!-- Bottom tabs - Worker -->
+<div class="tabs hidden" id="workerTabs">
+  <button class="tab-btn active" data-page="worker-tasks"><span class="icon">📋</span>任务</button>
+  <button class="tab-btn" data-page="worker-checkin"><span class="icon">📷</span>工时记录</button>
+  <button class="tab-btn" data-page="worker-records"><span class="icon">📅</span>记录</button>
+  <button class="tab-btn" data-page="worker-me"><span class="icon">👤</span>我的</button>
+</div>
+
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay hidden" id="modal">
+  <div class="modal" id="modalContent"></div>
+</div>
+
+<!-- Hidden canvas for watermark -->
+<canvas id="watermarkCanvas" class="hidden"></canvas>
+<!-- Hidden file input for camera -->
+<input type="file" accept="image/*" capture="environment" id="cameraInput" class="hidden">
+
+<script>
+// ==================== GLOBAL STATE ====================
+let token = null;
+let currentUser = null;
+let currentPage = '';
+
+const API_BASE = '';
+
+// ==================== TOAST ====================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  setTimeout(() => el.classList.add('hidden'), 2500);
+}
+
+// ==================== API HELPER ====================
+async function api(url, options = {}) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers['X-Auth-Token'] = token;
+  const res = await fetch(API_BASE + url, { ...options, headers: { ...headers, ...(options.headers || {}) } });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || '请求失败');
+  return data;
+}
+
+// ==================== AUTH ====================
+async function doLogin() {
+  const role = document.querySelector('#roleSwitch button.active').dataset.role;
+  const phone = document.getElementById('loginPhone').value.trim();
+  const pwd = document.getElementById('loginPwd').value.trim();
+  if (!phone || !pwd) return showToast('请输入手机号和密码');
+
+  try {
+    const res = await api('/api/login', {
+      method: 'POST', body: JSON.stringify({ phone, password: pwd })
+    });
+    token = res.token;
+    currentUser = res.user;
+
+    if (res.user.role === 'admin') {
+      document.body.className = 'admin-theme';
+      document.getElementById('adminTabs').classList.remove('hidden');
+      document.getElementById('workerTabs').classList.add('hidden');
+      document.getElementById('topTitle').textContent = '兼职管家 · 运营后台';
+    } else {
+      document.body.className = 'worker-theme';
+      document.getElementById('adminTabs').classList.add('hidden');
+      document.getElementById('workerTabs').classList.remove('hidden');
+      document.getElementById('topTitle').textContent = '兼职管家 · ' + (res.user.name || '合作人员');
+    }
+
+    document.getElementById('login-page').classList.add('hidden');
+    document.getElementById('register-page').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    document.getElementById('app').style.display = 'flex';
+    document.body.style.background = 'var(--bg)';
+
+    // Navigate to first tab
+    if (res.user.role === 'admin') {
+      switchTab('admin-home');
+    } else {
+      switchTab('worker-tasks');
+    }
+  } catch (e) {
+    showToast(e.message);
+  }
+}
+
+function doLogout() {
+  token = null; currentUser = null;
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('login-page').classList.remove('login-page');
+  document.getElementById('login-page').classList.add('login-page');
+  document.getElementById('login-page').style.display = 'flex';
+  document.getElementById('register-page').classList.add('hidden');
+  document.body.style.background = '';
+  document.getElementById('loginPhone').value = '';
+  document.getElementById('loginPwd').value = '';
+}
+
+function showRegister() {
+  document.getElementById('login-page').classList.add('hidden');
+  document.getElementById('register-page').classList.remove('hidden');
+  document.body.style.background = 'var(--bg)';
+}
+
+function hideRegister() {
+  document.getElementById('register-page').classList.add('hidden');
+  document.getElementById('login-page').classList.remove('login-page');
+  document.getElementById('login-page').style.display = 'flex';
+  document.body.style.background = '';
+}
+
+async function doRegister() {
+  const name = document.getElementById('regName').value.trim();
+  const phone = document.getElementById('regPhone').value.trim();
+  const pwd = document.getElementById('regPwd').value.trim();
+  const idCard = document.getElementById('regIdCard').value.trim();
+  const bankCard = document.getElementById('regBankCard').value.trim();
+  const bankName = document.getElementById('regBankName').value.trim();
+  const type = document.getElementById('regType').value;
+
+  if (!name || !phone || !pwd) return showToast('姓名、手机号和密码为必填项');
+
+  try {
+    await api('/api/register', {
+      method: 'POST',
+      body: JSON.stringify({ name, phone, password: pwd, idCard, bankCard, bankName, type })
+    });
+    showToast('注册成功，请等待运营者确认');
+    // Clear form
+    ['regName','regPhone','regPwd','regIdCard','regBankCard','regBankName'].forEach(id => document.getElementById(id).value='');
+    hideRegister();
+  } catch (e) {
+    showToast(e.message);
+  }
+}
+
+// ==================== ROLE SWITCH ====================
+document.getElementById('roleSwitch').addEventListener('click', e => {
+  if (e.target.tagName === 'BUTTON') {
+    document.querySelectorAll('#roleSwitch button').forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+  }
+});
+
+// Allow Enter to login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (!document.getElementById('login-page').classList.contains('hidden') && !document.getElementById('register-page').classList.contains('hidden') === false) {
+      // check if on login page
+      if (!document.getElementById('login-page').classList.contains('hidden')) {
+        doLogin();
+      }
+    }
+  }
+});
+document.getElementById('loginPwd').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+// ==================== TAB NAVIGATION ====================
+function switchTab(page) {
+  currentPage = page;
+  // Update tab active states
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  const activeBtn = document.querySelector(`.tab-btn[data-page="${page}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  const container = document.getElementById('pageContainer');
+  container.innerHTML = '';
+
+  switch (page) {
+    case 'admin-home': renderAdminHome(container); break;
+    case 'admin-workers': renderAdminWorkers(container); break;
+    case 'admin-tasks': renderAdminTasks(container); break;
+    case 'admin-attendance': renderAdminAttendance(container); break;
+    case 'admin-settlement': renderAdminSettlement(container); break;
+    case 'admin-settings': renderAdminSettings(container); break;
+    case 'worker-tasks': renderWorkerTasks(container); break;
+    case 'worker-checkin': renderWorkerCheckin(container); break;
+    case 'worker-records': renderWorkerRecords(container); break;
+    case 'worker-me': renderWorkerMe(container); break;
+  }
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.page));
+});
+
+// ==================== MODAL ====================
+function showModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modal').classList.remove('hidden');
+}
+function closeModal() {
+  document.getElementById('modal').classList.add('hidden');
+}
+document.getElementById('modal').addEventListener('click', e => {
+  if (e.target === document.getElementById('modal')) closeModal();
+});
+
+// ==================== ADMIN PAGES ====================
+
+// -- Admin Home --
+async function renderAdminHome(container) {
+  container.innerHTML = '<div class="page active"><div class="page-title">工作台</div><div id="dashboardStats" style="text-align:center;padding:40px 0;color:var(--text2)">加载中...</div><div class="stats-row" id="statsRow"></div><div class="card"><div class="card-title">⚡ 快捷操作</div><div class="quick-actions" id="quickActions"></div></div><div class="card"><div class="card-title">⏳ 待确认人员</div><div id="pendingWorkersList"></div></div></div>';
+
+  try {
+    const stats = await api('/api/dashboard');
+    document.getElementById('dashboardStats').innerHTML = '';
+    document.getElementById('statsRow').innerHTML = `
+      <div class="stat-card warn"><div class="num">${stats.pendingWorkers}</div><div class="label">待确认人员</div></div>
+      <div class="stat-card"><div class="num">${stats.approvedWorkers}</div><div class="label">已确认人员</div></div>
+      <div class="stat-card"><div class="num">${stats.activeTasks}</div><div class="label">进行中任务</div></div>
+      <div class="stat-card"><div class="num">${stats.pendingAttendance}</div><div class="label">待核算工时</div></div>
+    `;
+
+    document.getElementById('quickActions').innerHTML = `
+      <div class="quick-btn" onclick="switchTab('admin-tasks')"><span class="icon">📋</span>发布任务</div>
+      <div class="quick-btn" onclick="switchTab('admin-attendance')"><span class="icon">📷</span>查看工时</div>
+      <div class="quick-btn" onclick="switchTab('admin-settlement')"><span class="icon">💰</span>费用结算</div>
+      <div class="quick-btn" onclick="switchTab('admin-workers')"><span class="icon">👥</span>成员信息</div>
+    `;
+
+    // Pending workers
+    const workers = await api('/api/workers');
+    const pending = workers.filter(w => w.status === 'pending');
+    const pwList = document.getElementById('pendingWorkersList');
+    if (pending.length === 0) {
+      pwList.innerHTML = '<div class="empty"><span class="icon">✅</span>暂无待确认人员</div>';
+    } else {
+      pwList.innerHTML = pending.map(w => `
+        <div class="list-item">
+          <div class="avatar">${w.name[0]}</div>
+          <div class="info">
+            <div class="name">${w.name}</div>
+            <div class="sub">${w.phone} · ${w.type}</div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-success btn-sm" onclick="approveWorker('${w.id}','approved');event.stopPropagation()">确认加入</button>
+            <button class="btn btn-danger btn-sm" onclick="approveWorker('${w.id}','rejected');event.stopPropagation()">暂不通过</button>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (e) {
+    document.getElementById('dashboardStats').innerHTML = '<div style="color:var(--danger)">加载失败: ' + e.message + '</div>';
+  }
+}
+
+async function approveWorker(id, status) {
+  try {
+    await api('/api/workers/' + id + '/approve', { method: 'PUT', body: JSON.stringify({ status }) });
+    showToast(status === 'approved' ? '已确认加入' : '暂不通过');
+    switchTab('admin-home');
+  } catch (e) { showToast(e.message); }
+}
+
+// -- Admin Workers --
+async function renderAdminWorkers(container) {
+  container.innerHTML = `<div class="page active">
+    <div class="page-title">合作人员</div>
+    <div class="search-bar">
+      <input id="workerSearch" placeholder="搜索姓名/手机号" oninput="filterWorkers()">
+      <select id="workerTypeFilter" onchange="filterWorkers()">
+        <option value="">全部类型</option><option>保洁</option><option>地推</option><option>助教</option><option>其他</option>
+      </select>
+      <select id="workerStatusFilter" onchange="filterWorkers()">
+        <option value="">全部状态</option><option value="pending">待确认</option><option value="approved">已确认</option><option value="rejected">未通过</option>
+      </select>
+    </div>
+    <div id="workersList"></div>
+  </div>`;
+
+  window._allWorkers = await api('/api/workers');
+  window._renderWorkersList = () => {
+    const search = (document.getElementById('workerSearch')?.value || '').toLowerCase();
+    const typeFilter = document.getElementById('workerTypeFilter')?.value || '';
+    const statusFilter = document.getElementById('workerStatusFilter')?.value || '';
+    let list = window._allWorkers;
+    if (search) list = list.filter(w => w.name.toLowerCase().includes(search) || w.phone.includes(search));
+    if (typeFilter) list = list.filter(w => w.type === typeFilter);
+    if (statusFilter) list = list.filter(w => w.status === statusFilter);
+
+    const el = document.getElementById('workersList');
+    if (list.length === 0) {
+      el.innerHTML = '<div class="empty"><span class="icon">👥</span>无匹配成员</div>';
+      return;
+    }
+    el.innerHTML = list.map(w => `
+      <div class="list-item" onclick="showWorkerDetail('${w.id}')">
+        <div class="avatar">${w.name[0]}</div>
+        <div class="info">
+          <div class="name">${w.name} <span class="tag tag-${w.status}">${w.status==='pending'?'待确认':w.status==='approved'?'已确认':'未通过'}</span></div>
+          <div class="sub">${w.phone} · ${w.type} · 注册于${new Date(w.createdAt).toLocaleDateString('zh-CN')}</div>
+        </div>
+      </div>
+    `).join('');
+  };
+  window._renderWorkersList();
+}
+
+function filterWorkers() {
+  if (window._renderWorkersList) window._renderWorkersList();
+}
+
+function showWorkerDetail(id) {
+  const w = window._allWorkers.find(x => x.id === id);
+  if (!w) return;
+  const statusText = w.status === 'approved' ? '已确认' : w.status === 'rejected' ? '未通过' : '待确认';
+  showModal(`
+    <div class="modal-header"><h3>成员信息</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="detail-row"><span class="key">姓名</span><span class="val">${w.name}</span></div>
+    <div class="detail-row"><span class="key">手机号</span><span class="val">${w.phone}</span></div>
+    <div class="detail-row"><span class="key">身份证</span><span class="val">${w.idCard || '未填写'}</span></div>
+    <div class="detail-row"><span class="key">银行卡</span><span class="val">${w.bankCard || '未填写'}</span></div>
+    <div class="detail-row"><span class="key">开户行</span><span class="val">${w.bankName || '未填写'}</span></div>
+    <div class="detail-row"><span class="key">兼职类型</span><span class="val">${w.type}</span></div>
+    <div class="detail-row"><span class="key">状态</span><span class="val">${statusText}</span></div>
+    <div class="detail-row"><span class="key">注册时间</span><span class="val">${new Date(w.createdAt).toLocaleString('zh-CN')}</span></div>
+    <div style="margin-top:16px;display:flex;gap:8px">
+      ${w.status === 'pending' ? `<button class="btn btn-success btn-block" onclick="approveWorker('${w.id}','approved');closeModal()">确认加入</button><button class="btn btn-danger btn-block" onclick="approveWorker('${w.id}','rejected');closeModal()">暂不通过</button>` : ''}
+      <button class="btn btn-danger btn-sm" onclick="if(confirm('确定移除此成员？')){deleteWorker('${w.id}');closeModal()}">删除</button>
+    </div>
+  `);
+}
+
+async function deleteWorker(id) {
+  try {
+    await api('/api/workers/' + id, { method: 'DELETE' });
+    showToast('已删除');
+    switchTab('admin-workers');
+  } catch (e) { showToast(e.message); }
+}
+
+// -- Admin Tasks --
+async function renderAdminTasks(container) {
+  container.innerHTML = `<div class="page active">
+    <div class="page-title" style="display:flex;justify-content:space-between;align-items:center">
+      任务管理
+      <button class="btn btn-primary btn-sm" onclick="showCreateTask()">+ 发布任务</button>
+    </div>
+    <div id="tasksList"></div>
+  </div>`;
+
+  await refreshTasksList();
+}
+
+async function refreshTasksList() {
+  try {
+    const tasks = await api('/api/tasks');
+    const el = document.getElementById('tasksList');
+    if (tasks.length === 0) {
+      el.innerHTML = '<div class="empty"><span class="icon">📋</span>暂无任务</div>';
+      return;
+    }
+    el.innerHTML = tasks.map(t => {
+      const workerCountEl = t.assignedWorkers ? `<div class="sub">${t.assignedWorkers.length} 人已安排</div>` : '';
+      return `<div class="card">
+        <div class="card-title">${t.title} <span class="tag tag-${t.status==='active'?'active':'settled'}">${t.status==='active'?'进行中':'已结束'}</span></div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:8px">
+          <div>类型: ${t.type} | 日期: ${t.startDate} ~ ${t.endDate}</div>
+          ${t.location ? '<div>地点: ' + t.location + '</div>' : ''}
+          ${t.description ? '<div>说明: ' + t.description + '</div>' : ''}
+          ${t.rate ? '<div>单价: ¥' + t.rate + '/小时</div>' : ''}
+          ${workerCountEl}
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-outline btn-sm" onclick="showAssignWorkers('${t.id}')">安排人员</button>
+          ${t.status === 'active'
+            ? `<button class="btn btn-warning btn-sm" onclick="endTask('${t.id}')">结束任务</button>`
+            : `<button class="btn btn-success btn-sm" onclick="restartTask('${t.id}')">重新开启</button>`}
+          <button class="btn btn-danger btn-sm" onclick="if(confirm('确定删除此任务？'))deleteTask('${t.id}')">删除</button>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (e) { showToast(e.message); }
+}
+
+function showCreateTask() {
+  showModal(`
+    <div class="modal-header"><h3>发布新任务</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="form-group"><label>任务标题 *</label><input id="taskTitle" placeholder="如：XX商场地推"></div>
+    <div class="form-group"><label>任务类型 *</label><select id="taskType"><option>保洁</option><option>地推</option><option>助教</option><option>其他</option></select></div>
+    <div class="form-group"><label>开始日期 *</label><input id="taskStart" type="date"></div>
+    <div class="form-group"><label>结束日期 *</label><input id="taskEnd" type="date"></div>
+    <div class="form-group"><label>地点</label><input id="taskLocation" placeholder="工作地点"></div>
+    <div class="form-group"><label>单价 (元/小时)</label><input id="taskRate" type="number" placeholder="可选"></div>
+    <div class="form-group"><label>任务说明</label><textarea id="taskDesc" placeholder="任务详细说明"></textarea></div>
+    <button class="btn btn-primary btn-block" onclick="createTask()">发布任务</button>
+  `);
+}
+
+async function createTask() {
+  const title = document.getElementById('taskTitle').value.trim();
+  const type = document.getElementById('taskType').value;
+  const startDate = document.getElementById('taskStart').value;
+  const endDate = document.getElementById('taskEnd').value;
+  const location = document.getElementById('taskLocation').value.trim();
+  const description = document.getElementById('taskDesc').value.trim();
+  const rate = parseFloat(document.getElementById('taskRate').value) || 0;
+  if (!title || !startDate || !endDate) return showToast('标题和日期为必填');
+  try {
+    await api('/api/tasks', { method: 'POST', body: JSON.stringify({ title, type, startDate, endDate, location, description, rate }) });
+    showToast('任务发布成功');
+    closeModal();
+    switchTab('admin-tasks');
+  } catch (e) { showToast(e.message); }
+}
+
+async function showAssignWorkers(taskId) {
+  try {
+    const [tasks, workers] = await Promise.all([
+      api('/api/tasks'),
+      api('/api/workers')
+    ]);
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) return;
+    const approvedWorkers = workers.filter(w => w.status === 'approved');
+    const assigned = task.assignedWorkers || [];
+    showModal(`
+      <div class="modal-header"><h3>安排人员 - ${task.title}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div id="assignList">
+        ${approvedWorkers.length === 0 ? '<div class="empty">暂无可用成员</div>' : approvedWorkers.map(w => `
+          <label style="display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid var(--border);cursor:pointer">
+            <input type="checkbox" value="${w.id}" ${assigned.includes(w.id)?'checked':''} onchange="toggleAssign(this)" style="width:18px;height:18px">
+            <div>
+              <div style="font-weight:600">${w.name}</div>
+              <div style="font-size:12px;color:var(--text2)">${w.phone} · ${w.type}</div>
+            </div>
+          </label>
+        `).join('')}
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="saveAssignments('${taskId}')">保存安排</button>
+    `);
+    window._assignChecked = new Set(assigned);
+  } catch (e) { showToast(e.message); }
+}
+
+function toggleAssign(cb) {
+  if (!window._assignChecked) window._assignChecked = new Set();
+  if (cb.checked) window._assignChecked.add(cb.value);
+  else window._assignChecked.delete(cb.value);
+}
+
+async function saveAssignments(taskId) {
+  try {
+    await api('/api/tasks/' + taskId + '/assign', {
+      method: 'POST', body: JSON.stringify({ workerIds: Array.from(window._assignChecked || []) })
+    });
+    showToast('安排保存成功');
+    closeModal();
+    switchTab('admin-tasks');
+  } catch (e) { showToast(e.message); }
+}
+
+async function endTask(id) {
+  try {
+    await api('/api/tasks/' + id, { method: 'PUT', body: JSON.stringify({ status: 'ended' }) });
+    showToast('任务已结束');
+    switchTab('admin-tasks');
+  } catch (e) { showToast(e.message); }
+}
+
+async function restartTask(id) {
+  try {
+    await api('/api/tasks/' + id, { method: 'PUT', body: JSON.stringify({ status: 'active' }) });
+    showToast('任务已重新开启');
+    switchTab('admin-tasks');
+  } catch (e) { showToast(e.message); }
+}
+
+async function deleteTask(id) {
+  try {
+    await api('/api/tasks/' + id, { method: 'DELETE' });
+    showToast('任务已删除');
+    switchTab('admin-tasks');
+  } catch (e) { showToast(e.message); }
+}
+
+// -- Admin Attendance --
+async function renderAdminAttendance(container) {
+  container.innerHTML = `<div class="page active">
+    <div class="page-title" style="display:flex;justify-content:space-between;align-items:center">
+      工时管理
+      <button class="btn btn-outline btn-sm" onclick="exportCSV()">📥 导出CSV</button>
+    </div>
+    <div class="search-bar">
+      <input id="attStartDate" type="date" onchange="refreshAttendance()"><span style="color:var(--text2);align-self:center">~</span>
+      <input id="attEndDate" type="date" onchange="refreshAttendance()">
+      <select id="attStatus" onchange="refreshAttendance()">
+        <option value="">全部</option><option value="pending">待核算</option><option value="settled">已核算</option>
+      </select>
+    </div>
+    <div id="attendanceList"></div>
+  </div>`;
+  await refreshAttendance();
+}
+
+async function refreshAttendance() {
+  const start = document.getElementById('attStartDate')?.value || '';
+  const end = document.getElementById('attEndDate')?.value || '';
+  const status = document.getElementById('attStatus')?.value || '';
+  let qs = [];
+  if (start) qs.push('startDate=' + start);
+  if (end) qs.push('endDate=' + end);
+  if (status) qs.push('status=' + status);
+  const url = '/api/attendance' + (qs.length ? '?' + qs.join('&') : '');
+
+  try {
+    const records = await api(url);
+    const el = document.getElementById('attendanceList');
+    if (records.length === 0) {
+      el.innerHTML = '<div class="empty"><span class="icon">📷</span>暂无工时记录</div>';
+      return;
+    }
+    el.innerHTML = records.map(r => {
+      const ci = r.checkInTime ? new Date(r.checkInTime) : null;
+      const co = r.checkOutTime ? new Date(r.checkOutTime) : null;
+      let hours = '';
+      if (ci && co) hours = ((co - ci) / 3600000).toFixed(2) + ' 小时';
+      else if (ci) hours = '进行中...';
+      return `<div class="card">
+        <div class="card-title">${r.workerName} - ${r.taskTitle} <span class="tag tag-${r.status==='settled'?'settled':'pending'}">${r.status==='settled'?'已核算':'待核算'}</span></div>
+        <div style="font-size:13px;color:var(--text2)">
+          <div>类型: ${r.taskType} | 手机: ${r.workerPhone}</div>
+          <div>开始: ${ci ? ci.toLocaleString('zh-CN') : '-'}</div>
+          <div>结束: ${co ? co.toLocaleString('zh-CN') : '-'}</div>
+          <div>工时: ${hours}</div>
+          ${r.checkInLocation ? '<div>签到位置: ' + r.checkInLocation + '</div>' : ''}
+        </div>
+        ${r.checkInPhoto ? `<div style="margin-top:8px"><img src="${r.checkInPhoto}" style="width:100px;height:auto;border-radius:6px;cursor:pointer" onclick="viewPhoto('${r.checkInPhoto}')" title="水印工时照"></div>` : ''}
+      </div>`;
+    }).join('');
+  } catch (e) { showToast(e.message); }
+}
+
+function viewPhoto(src) {
+  showModal(`<div class="modal-header"><h3>水印工时照</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <img src="${src}" style="width:100%;border-radius:8px">`);
+}
+
+function exportCSV() {
+  const start = document.getElementById('attStartDate')?.value || '';
+  const end = document.getElementById('attEndDate')?.value || '';
+  let qs = [];
+  if (start) qs.push('startDate=' + start);
+  if (end) qs.push('endDate=' + end);
+  const url = '/api/attendance/export/csv' + (qs.length ? '?' + qs.join('&') : '');
+  window.open(API_BASE + url + (qs.length ? '' : '') + (url.includes('?') ? '&' : '?') + '_token=' + token, '_blank');
+}
+
+// -- Admin Settlement --
+async function renderAdminSettlement(container) {
+  container.innerHTML = `<div class="page active">
+    <div class="page-title">费用结算</div>
+    <div id="settlementWorkers"></div>
+    <div class="card" style="margin-top:16px"><div class="card-title">📋 结算记录</div><div id="settlementList"></div></div>
+  </div>`;
+  await refreshSettlementView();
+}
+
+async function refreshSettlementView() {
+  try {
+    const [settlements, attendance, workers] = await Promise.all([
+      api('/api/settlements'),
+      api('/api/attendance'),
+      api('/api/workers')
+    ]);
+
+    // Workers with pending attendance
+    const approvedWorkers = workers.filter(w => w.status === 'approved');
+    const pendingAttendance = attendance.filter(a => a.status === 'pending');
+    const workerPending = {};
+    pendingAttendance.forEach(a => {
+      if (!workerPending[a.workerId]) workerPending[a.workerId] = [];
+      workerPending[a.workerId].push(a);
+    });
+
+    const swEl = document.getElementById('settlementWorkers');
+    const workersWithPending = approvedWorkers.filter(w => workerPending[w.id]?.length > 0);
+    if (workersWithPending.length === 0) {
+      swEl.innerHTML = '<div class="empty"><span class="icon">✅</span>所有工时均已核算</div>';
+    } else {
+      swEl.innerHTML = '<div class="card-title">待核算人员</div>' + workersWithPending.map(w => {
+        const records = workerPending[w.id];
+        let totalHours = 0;
+        records.forEach(r => {
+          if (r.checkInTime && r.checkOutTime) {
+            totalHours += (new Date(r.checkOutTime) - new Date(r.checkInTime)) / 3600000;
+          }
+        });
+        return `<div class="list-item" onclick="createSettlement('${w.id}')">
+          <div class="avatar">${w.name[0]}</div>
+          <div class="info">
+            <div class="name">${w.name}</div>
+            <div class="sub">${records.length} 条待核算 · 约${totalHours.toFixed(1)}小时</div>
+          </div>
+          <button class="btn btn-primary btn-sm">核算</button>
+        </div>`;
+      }).join('');
+    }
+
+    // Settlements list
+    const slEl = document.getElementById('settlementList');
+    if (settlements.length === 0) {
+      slEl.innerHTML = '<div style="color:var(--text2);text-align:center;padding:12px">暂无结算单</div>';
+    } else {
+      slEl.innerHTML = settlements.map(s => `
+        <div class="settlement-row">
+          <div>
+            <div style="font-weight:600">${s.workerName}</div>
+            <div style="font-size:12px;color:var(--text2)">${s.details.length}条工时记录 · ${new Date(s.createdAt).toLocaleDateString('zh-CN')}</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:700;color:var(--accent)">¥${s.amount.toFixed(2)}</div>
+            ${s.status === 'paid'
+              ? '<span class="tag tag-paid">已支付</span>'
+              : `<button class="btn btn-success btn-sm" onclick="markPaid('${s.id}')">标记已支付</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (e) { showToast(e.message); }
+}
+
+async function createSettlement(workerId) {
+  try {
+    const attendance = await api('/api/attendance?status=pending');
+    const records = attendance.filter(a => a.workerId === workerId);
+    if (records.length === 0) return showToast('无待核算工时');
+
+    const workerName = records[0].workerName;
+    let totalHours = 0;
+    records.forEach(r => {
+      if (r.checkInTime && r.checkOutTime) {
+        totalHours += (new Date(r.checkOutTime) - new Date(r.checkInTime)) / 3600000;
+      }
+    });
+
+    window._settleRecords = records;
+    window._settleWorkerName = workerName;
+
+    showModal(`
+      <div class="modal-header"><h3>费用核算 - ${workerName}</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div style="margin-bottom:12px">
+        ${records.map(r => {
+          const ci = new Date(r.checkInTime);
+          const co = new Date(r.checkOutTime);
+          const h = co && ci ? ((co - ci) / 3600000).toFixed(2) : '0.00';
+          return `<div class="settlement-row">
+            <div>
+              <div style="font-weight:600">${r.taskTitle}</div>
+              <div style="font-size:12px;color:var(--text2)">${r.checkInTime.split('T')[0]} · ${h}小时</div>
+            </div>
+            <div style="font-size:12px;color:var(--text2)">${ci.toLocaleTimeString('zh-CN').substring(0,5)} ~ ${co?co.toLocaleTimeString('zh-CN').substring(0,5):'-'}</div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="settlement-total">合计工时: ${totalHours.toFixed(2)} 小时</div>
+      <div class="form-group"><label>费用金额 (¥) *</label><input id="settleAmount" type="number" step="0.01" placeholder="输入实际支付金额"></div>
+      <div class="form-group"><label>备注</label><input id="settleNote" placeholder="可选备注"></div>
+      <button class="btn btn-primary btn-block" onclick="submitSettlement('${workerId}')">确认核算</button>
+    `);
+  } catch (e) { showToast(e.message); }
+}
+
+async function submitSettlement(workerId) {
+  const amount = parseFloat(document.getElementById('settleAmount').value);
+  if (!amount || amount <= 0) return showToast('请输入有效金额');
+  const attendanceIds = (window._settleRecords || []).map(r => r.id);
+  const note = document.getElementById('settleNote')?.value || '';
+  try {
+    await api('/api/settlements', {
+      method: 'POST', body: JSON.stringify({ workerId, amount, attendanceIds, note })
+    });
+    showToast('费用结算单已创建');
+    closeModal();
+    switchTab('admin-settlement');
+  } catch (e) { showToast(e.message); }
+}
+
+async function markPaid(id) {
+  if (!confirm('确认标记为已线下支付？')) return;
+  try {
+    await api('/api/settlements/' + id, { method: 'PUT', body: JSON.stringify({ status: 'paid' }) });
+    showToast('已标记为已支付');
+    switchTab('admin-settlement');
+  } catch (e) { showToast(e.message); }
+}
+
+// -- Admin Settings --
+function renderAdminSettings(container) {
+  container.innerHTML = `<div class="page active">
+    <div class="page-title">系统设置</div>
+    <div class="card">
+      <div class="card-title">🔒 修改运营密码</div>
+      <div class="form-group"><label>新密码</label><input id="newAdminPwd" type="password"></div>
+      <button class="btn btn-primary btn-block" onclick="changeAdminPwd()">修改密码</button>
+    </div>
+    <div class="card">
+      <div class="card-title">💾 数据备份</div>
+      <button class="btn btn-outline btn-block" onclick="downloadBackup()">下载数据备份 (JSON)</button>
+    </div>
+  </div>`;
+}
+
+async function changeAdminPwd() {
+  const pwd = document.getElementById('newAdminPwd').value.trim();
+  if (!pwd) return showToast('请输入新密码');
+  try {
+    await api('/api/admin/password', { method: 'PUT', body: JSON.stringify({ newPassword: pwd }) });
+    showToast('密码修改成功');
+    document.getElementById('newAdminPwd').value = '';
+  } catch (e) { showToast(e.message); }
+}
+
+function downloadBackup() {
+  window.open(API_BASE + '/api/backup?_token=' + token, '_blank');
+}
+
+// ==================== WORKER PAGES ====================
+
+// -- Worker Tasks --
+async function renderWorkerTasks(container) {
+  container.innerHTML = '<div class="page active"><div class="page-title">我的任务</div><div id="myTasksList">加载中...</div></div>';
+  try {
+    const tasks = await api('/api/tasks');
+    const el = document.getElementById('myTasksList');
+    if (tasks.length === 0) {
+      el.innerHTML = '<div class="empty"><span class="icon">📋</span>暂无安排任务</div>';
+      return;
+    }
+    el.innerHTML = tasks.map(t => `
+      <div class="card">
+        <div class="card-title">${t.title} <span class="tag tag-${t.status==='active'?'active':'settled'}">${t.status==='active'?'进行中':'已结束'}</span></div>
+        <div style="font-size:13px;color:var(--text2)">
+          <div>类型: ${t.type} | 日期: ${t.startDate} ~ ${t.endDate}</div>
+          ${t.location ? '<div>地点: ' + t.location + '</div>' : ''}
+          ${t.description ? '<div>说明: ' + t.description + '</div>' : ''}
+          ${t.rate ? '<div>单价: ¥' + t.rate + '/小时</div>' : ''}
+        </div>
+      </div>
+    `).join('');
+  } catch (e) { el.innerHTML = '<div style="color:var(--danger)">加载失败</div>'; }
+}
+
+// -- Worker Checkin --
+let checkinPhotoData = null;
+let checkinTaskId = null;
+
+async function renderWorkerCheckin(container) {
+  container.innerHTML = `<div class="page active">
+    <div class="page-title">工时记录</div>
+    <div class="card">
+      <div class="card-title">选择任务</div>
+      <div class="form-group"><select id="checkinTask"><option value="">请选择任务</option></select></div>
+    </div>
+    <div class="card">
+      <div class="card-title">📷 水印拍照</div>
+      <div class="photo-area" id="photoArea" onclick="triggerCamera()">
+        <div class="placeholder" id="photoPlaceholder"><span class="icon">📷</span>点击拍照</div>
+        <img id="photoPreview" class="hidden">
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-primary btn-block" onclick="doCheckIn()">🟢 签到</button>
+        <button class="btn btn-warning btn-block" onclick="doCheckOut()">🔴 签退</button>
+      </div>
+    </div>
+  </div>`;
+
+  // Load tasks
+  try {
+    const tasks = await api('/api/tasks');
+    const activeTasks = tasks.filter(t => t.status === 'active');
+    const sel = document.getElementById('checkinTask');
+    activeTasks.forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      opt.textContent = t.title + ' (' + t.type + ')';
+      sel.appendChild(opt);
+    });
+    if (activeTasks.length === 0) {
+      sel.innerHTML = '<option value="">暂无进行中任务</option>';
+    }
+  } catch (e) { showToast(e.message); }
+
+  checkinPhotoData = null;
+}
+
+function triggerCamera() {
+  document.getElementById('cameraInput').click();
+}
+
+document.getElementById('cameraInput').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const img = new Image();
+    img.onload = function() {
+      // Draw on canvas with watermark
+      const canvas = document.getElementById('watermarkCanvas');
+      canvas.width = img.width;
+      canvas.height = img.height;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0);
+
+      // Watermark text
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('zh-CN') + ' ' + now.toLocaleTimeString('zh-CN');
+      const watermarks = [
+        dateStr,
+        '姓名: ' + (currentUser?.name || ''),
+        '定位: ' + getLocationText()
+      ];
+
+      ctx.font = 'bold ' + Math.max(20, img.width / 25) + 'px sans-serif';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.5)';
+      ctx.lineWidth = 3;
+      const lineHeight = Math.max(30, img.width / 18);
+      watermarks.forEach((text, i) => {
+        const y = lineHeight * (i + 1);
+        ctx.strokeText(text, 20, y);
+        ctx.fillText(text, 20, y);
+      });
+
+      // Diagonal pattern
+      ctx.save();
+      ctx.globalAlpha = 0.15;
+      ctx.fillStyle = '#ffffff';
+      ctx.font = Math.max(16, img.width / 30) + 'px sans-serif';
+      for (let y = -img.height; y < img.height * 2; y += lineHeight * 3) {
+        ctx.fillText(dateStr, -img.width / 2, y);
+        ctx.fillText(dateStr, img.width / 4, y);
+      }
+      ctx.restore();
+
+      const compressedData = canvas.toDataURL('image/jpeg', 0.7);
+      checkinPhotoData = compressedData;
+
+      // Show preview
+      document.getElementById('photoPlaceholder').classList.add('hidden');
+      const preview = document.getElementById('photoPreview');
+      preview.src = compressedData;
+      preview.classList.remove('hidden');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+});
+
+function getLocationText() {
+  // Try geolocation - if fails, use placeholder
+  if (!window._lastLocation) {
+    window._lastLocation = '定位获取中...';
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => { window._lastLocation = pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5); },
+        () => { window._lastLocation = '定位不可用'; }
+      );
+    } else {
+      window._lastLocation = '定位不可用';
+    }
+  }
+  return window._lastLocation;
+}
+
+async function doCheckIn() {
+  const taskId = document.getElementById('checkinTask')?.value;
+  if (!taskId) return showToast('请选择任务');
+  if (!checkinPhotoData) return showToast('请先拍照');
+
+  try {
+    await api('/api/attendance/checkin', {
+      method: 'POST',
+      body: JSON.stringify({ taskId, photo: checkinPhotoData, location: getLocationText() })
+    });
+    showToast('签到成功！');
+    checkinPhotoData = null;
+    document.getElementById('photoPlaceholder').classList.remove('hidden');
+    document.getElementById('photoPreview').classList.add('hidden');
+  } catch (e) { showToast(e.message); }
+}
+
+async function doCheckOut() {
+  const taskId = document.getElementById('checkinTask')?.value;
+  if (!taskId) return showToast('请选择任务');
+  if (!checkinPhotoData) return showToast('请先拍照');
+
+  try {
+    await api('/api/attendance/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ taskId, photo: checkinPhotoData, location: getLocationText() })
+    });
+    showToast('签退成功！');
+    checkinPhotoData = null;
+    document.getElementById('photoPlaceholder').classList.remove('hidden');
+    document.getElementById('photoPreview').classList.add('hidden');
+  } catch (e) { showToast(e.message); }
+}
+
+// -- Worker Records --
+async function renderWorkerRecords(container) {
+  container.innerHTML = '<div class="page active"><div class="page-title">工时记录</div><div id="myRecords">加载中...</div></div>';
+  try {
+    const records = await api('/api/attendance');
+    const el = document.getElementById('myRecords');
+    if (records.length === 0) {
+      el.innerHTML = '<div class="empty"><span class="icon">📅</span>暂无工时记录</div>';
+      return;
+    }
+    el.innerHTML = records.map(r => {
+      const ci = r.checkInTime ? new Date(r.checkInTime) : null;
+      const co = r.checkOutTime ? new Date(r.checkOutTime) : null;
+      let hours = '';
+      if (ci && co) hours = ((co - ci) / 3600000).toFixed(2) + ' 小时';
+      else if (ci) hours = '进行中';
+      return `<div class="card">
+        <div class="card-title">${r.taskTitle} <span class="tag tag-${r.status==='settled'?'settled':'pending'}">${r.status==='settled'?'已核算':'待核算'}</span></div>
+        <div style="font-size:13px;color:var(--text2)">
+          <div>日期: ${r.checkInTime ? r.checkInTime.split('T')[0] : '-'}</div>
+          <div>开始: ${ci ? ci.toLocaleTimeString('zh-CN').substring(0,5) : '-'}</div>
+          <div>结束: ${co ? co.toLocaleTimeString('zh-CN').substring(0,5) : '-'}</div>
+          <div>工时: ${hours}</div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) { el.innerHTML = '<div style="color:var(--danger)">加载失败</div>'; }
+}
+
+// -- Worker Me --
+async function renderWorkerMe(container) {
+  container.innerHTML = `<div class="page active">
+    <div class="page-title">我的</div>
+    <div class="card">
+      <div class="card-title">👤 ${currentUser?.name || ''}</div>
+      <div class="detail-row"><span class="key">手机号</span><span class="val">${currentUser?.phone || ''}</span></div>
+      <div class="detail-row"><span class="key">兼职类型</span><span class="val">${currentUser?.type || ''}</span></div>
+      <div class="detail-row"><span class="key">状态</span><span class="val">${currentUser?.status === 'approved' ? '已确认' : currentUser?.status === 'pending' ? '待确认' : '未通过'}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💳 收款信息</div>
+      <div class="detail-row"><span class="key">银行卡</span><span class="val">${maskText(currentUser?.bankCard || '未填写')}</span></div>
+      <div class="detail-row"><span class="key">开户行</span><span class="val">${currentUser?.bankName || '未填写'}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-title">💰 费用概览</div>
+      <div id="incomeStats" style="text-align:center;color:var(--text2)">加载中...</div>
+    </div>
+    <div class="card">
+      <div class="card-title">📋 费用结算单</div>
+      <div id="mySettlements"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🔒 修改密码</div>
+      <div class="form-group"><label>原密码</label><input id="workerOldPwd" type="password"></div>
+      <div class="form-group"><label>新密码</label><input id="workerNewPwd" type="password"></div>
+      <button class="btn btn-primary btn-block" onclick="changeWorkerPwd()">修改密码</button>
+    </div>
+  </div>`;
+
+  try {
+    const [dashboard, settlements] = await Promise.all([
+      api('/api/dashboard'),
+      api('/api/settlements')
+    ]);
+
+    document.getElementById('incomeStats').innerHTML = `
+      <div class="stats-row">
+        <div class="stat-card"><div class="num">¥${(dashboard.totalEarned || 0).toFixed(0)}</div><div class="label">总费用</div></div>
+        <div class="stat-card warn"><div class="num">¥${(dashboard.pendingAmount || 0).toFixed(0)}</div><div class="label">待支付</div></div>
+      </div>
+    `;
+
+    const sEl = document.getElementById('mySettlements');
+    if (settlements.length === 0) {
+      sEl.innerHTML = '<div style="color:var(--text2);text-align:center">暂无结算单</div>';
+    } else {
+      sEl.innerHTML = settlements.map(s => `
+        <div class="settlement-row" onclick="viewPayslip('${s.id}')">
+          <div>
+            <div style="font-weight:600">${new Date(s.createdAt).toLocaleDateString('zh-CN')} 结算单</div>
+            <div style="font-size:12px;color:var(--text2)">${s.details.length}条工时明细</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-weight:700;color:var(--accent)">¥${s.amount.toFixed(2)}</div>
+            <span class="tag tag-${s.status==='paid'?'paid':'pending'}">${s.status==='paid'?'已支付':'待支付'}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  } catch (e) { /* ignore */ }
+}
+
+function maskText(text) {
+  if (!text || text.length < 4) return text;
+  return text.substring(0, 4) + '****' + text.substring(text.length - 4);
+}
+
+async function viewPayslip(sid) {
+  try {
+    const settlements = await api('/api/settlements');
+    const s = settlements.find(x => x.id === sid);
+    if (!s) return;
+    showModal(`
+      <div class="modal-header"><h3>费用结算单</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="detail-row"><span class="key">姓名</span><span class="val">${s.workerName}</span></div>
+      <div class="detail-row"><span class="key">日期</span><span class="val">${new Date(s.createdAt).toLocaleDateString('zh-CN')}</span></div>
+      <div class="detail-row"><span class="key">状态</span><span class="val">${s.status==='paid'?'已支付':'待支付'}</span></div>
+      <div style="margin-top:16px;font-weight:700;margin-bottom:8px">工时明细</div>
+      ${s.details.map(d => `
+        <div class="settlement-row">
+          <div>
+            <div style="font-weight:600">${d.taskName}</div>
+            <div style="font-size:12px;color:var(--text2)">${d.date} · ${d.hours.toFixed(2)}小时</div>
+          </div>
+          <div style="color:var(--text2)">${d.taskType}</div>
+        </div>
+      `).join('')}
+      <div class="settlement-total">合计: ¥${s.amount.toFixed(2)}</div>
+      ${s.note ? '<div style="font-size:12px;color:var(--text2);margin-top:8px">备注: ' + s.note + '</div>' : ''}
+    `);
+  } catch (e) { showToast(e.message); }
+}
+
+async function changeWorkerPwd() {
+  const oldPwd = document.getElementById('workerOldPwd').value.trim();
+  const newPwd = document.getElementById('workerNewPwd').value.trim();
+  if (!oldPwd || !newPwd) return showToast('请输入密码');
+  try {
+    await api('/api/profile/password', { method: 'PUT', body: JSON.stringify({ oldPassword: oldPwd, newPassword: newPwd }) });
+    showToast('密码修改成功');
+  } catch (e) { showToast(e.message); }
+}
+
+// ==================== INIT ====================
+(function() {
+  var urlEl = document.getElementById('currentUrl');
+  if (urlEl) {
+    var loc = window.location;
+    var url = loc.origin + loc.pathname;
+    urlEl.textContent = url;
+  }
+})();
+
+// ==================== PWA REGISTRATION ====================
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js');
+}
+
+// ==================== INIT ====================
+// Check if already logged in via localStorage persistence
+// (For this simple version, user must login each time)
+</script>
+</body>
+</html>
